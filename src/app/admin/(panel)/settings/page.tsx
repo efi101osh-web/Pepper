@@ -1,0 +1,98 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { BellRing, CircleCheck, CircleDashed, LogOut } from "lucide-react";
+import { Panel, buttonClass } from "@/components/admin/ui";
+import { signOut } from "@/app/admin/login/actions";
+import { getSettingsForEdit } from "@/lib/admin/queries";
+import { requireAdmin } from "@/lib/auth/session";
+import { cloudinaryConfig } from "@/lib/cloudinary/config";
+import { CHANNEL_LABEL, PROVIDERS, type NotificationChannel } from "@/lib/notifications/providers";
+import { BusinessSettingsForm, NotificationSettingsForm } from "./settings-forms";
+
+export const metadata: Metadata = { title: "Settings" };
+
+const CHANNELS: NotificationChannel[] = ["WHATSAPP", "SMS", "EMAIL"];
+
+function ChannelStatus() {
+  const configured = new Set(PROVIDERS.filter((p) => p.isConfigured()).map((p) => p.channel));
+  return (
+    <ul className="flex flex-col divide-y divide-line">
+      <li className="flex min-h-12 items-center gap-3 py-2">
+        <CircleCheck aria-hidden className="size-5 shrink-0 text-ok" />
+        <span className="flex-1">
+          <span className="font-semibold">Dashboard</span>
+          <span className="block text-[0.9rem] text-stone">New orders appear under Orders with a count on the tab.</span>
+        </span>
+        <span className="text-[0.9rem] font-semibold text-ok">On</span>
+      </li>
+      {CHANNELS.map((channel) => {
+        const on = configured.has(channel);
+        return (
+          <li key={channel} className="flex min-h-12 items-center gap-3 py-2">
+            {on ? (
+              <CircleCheck aria-hidden className="size-5 shrink-0 text-ok" />
+            ) : (
+              <CircleDashed aria-hidden className="size-5 shrink-0 text-stone" />
+            )}
+            <span className="flex-1 font-semibold">{CHANNEL_LABEL[channel]}</span>
+            <span className={`text-[0.9rem] font-semibold ${on ? "text-ok" : "text-stone"}`}>
+              {on ? "Connected" : "Not set up"}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+async function SettingsContent() {
+  const [admin, settings] = await Promise.all([requireAdmin(), getSettingsForEdit()]);
+  const uploadsEnabled = cloudinaryConfig() !== null;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Panel title="Business details">
+        <BusinessSettingsForm settings={settings.public} uploadsEnabled={uploadsEnabled} />
+      </Panel>
+
+      <Panel title="Order alerts">
+        <div className="mb-4 flex items-start gap-3 rounded-md bg-cream px-4 py-3">
+          <BellRing aria-hidden className="mt-0.5 size-5 shrink-0 text-forest" />
+          <p className="text-[0.95rem]">
+            Every order shows here in the dashboard. WhatsApp, SMS and email alerts need an account with a messaging
+            provider, and most charge per message, so none is connected yet.
+          </p>
+        </div>
+        <ChannelStatus />
+        <div className="mt-5 border-t border-line pt-5">
+          <NotificationSettingsForm settings={settings.private} />
+        </div>
+      </Panel>
+
+      <Panel title="Your account">
+        <p className="mb-1 font-semibold">{admin.name || admin.email}</p>
+        {admin.name && <p className="mb-4 text-stone">{admin.email}</p>}
+        <p className="mb-4 text-[0.95rem] text-stone">
+          To change your password, sign out and choose &ldquo;Forgot your password?&rdquo; on the sign-in page.
+        </p>
+        <form action={signOut}>
+          <button type="submit" className={buttonClass("quiet", "w-full sm:w-auto")}>
+            <LogOut aria-hidden className="size-5" />
+            Sign out
+          </button>
+        </form>
+      </Panel>
+    </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <>
+      <h1 className="mb-6 text-[2.5rem]">Settings</h1>
+      <Suspense fallback={<div className="h-[40rem] animate-pulse rounded-lg bg-cream" />}>
+        <SettingsContent />
+      </Suspense>
+    </>
+  );
+}

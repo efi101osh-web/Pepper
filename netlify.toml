@@ -9,3 +9,8 @@
 
 [build.environment]
   NODE_VERSION = "24"
+
+# Runs the shop's pages and ordering on Netlify. Named here because projects
+# that are not linked to GitHub do not get it automatically.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

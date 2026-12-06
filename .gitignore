@@ -40,8 +40,8 @@ firestore-debug.log
 ui-debug.log
 .emulator-data/
 
-# vercel
-.vercel
+# netlify
+.netlify
 
 # typescript
 *.tsbuildinfo

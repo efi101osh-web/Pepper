@@ -153,7 +153,7 @@ export function ImageUploadField({
       ) : (
         <p className="rounded-md bg-cream px-4 py-3 text-[0.95rem] text-stone">
           Photo uploads are not set up yet. They start working once the Cloudinary account details are added to the
-          site&apos;s settings on Vercel.
+          site&apos;s settings on Netlify.
         </p>
       )}
       {message && (

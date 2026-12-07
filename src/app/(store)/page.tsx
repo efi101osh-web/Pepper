@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Flame, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { PriceBoard } from "@/components/store/price-board";
 import { ProductFeature } from "@/components/store/product-feature";
+import { SiteLink } from "@/components/store/site-link";
 import { getActiveProducts, getPublicSettings } from "@/lib/data/storefront";
 import { normalizePhone, formatPhoneForDisplay, whatsappLink } from "@/lib/domain/phone";
 
@@ -48,12 +49,12 @@ export default async function HomePage() {
               >
                 Shop now
               </Link>
-              <Link
+              <SiteLink
                 href="#how-to-order"
                 className="inline-flex h-12 items-center rounded-md px-4 font-semibold text-cream underline decoration-cream/40 underline-offset-4 hover:decoration-cream"
               >
                 How ordering works
-              </Link>
+              </SiteLink>
             </div>
           </div>
           <PriceBoard products={products} />

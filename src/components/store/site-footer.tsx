@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { getPublicSettings } from "@/lib/data/storefront";
+import { SiteLink } from "./site-link";
 
 export async function SiteFooter() {
   const settings = await getPublicSettings();
@@ -11,20 +11,20 @@ export async function SiteFooter() {
           <p className="mt-2 max-w-sm text-stone">{settings.location}</p>
         </div>
         <nav aria-label="Footer" className="flex flex-col gap-2">
-          <Link href="/products" className="w-fit underline-offset-4 hover:underline">
+          <SiteLink href="/products" className="w-fit underline-offset-4 hover:underline">
             Products and prices
-          </Link>
-          <Link href="/#how-to-order" className="w-fit underline-offset-4 hover:underline">
+          </SiteLink>
+          <SiteLink href="/#how-to-order" className="w-fit underline-offset-4 hover:underline">
             How ordering works
-          </Link>
-          <Link href="/cart" className="w-fit underline-offset-4 hover:underline">
+          </SiteLink>
+          <SiteLink href="/cart" className="w-fit underline-offset-4 hover:underline">
             Your cart
-          </Link>
+          </SiteLink>
         </nav>
         <div className="flex flex-col gap-2 text-stone">
-          <Link href="/#contact" className="w-fit text-ink underline-offset-4 hover:underline">
+          <SiteLink href="/#contact" className="w-fit text-ink underline-offset-4 hover:underline">
             Contact
-          </Link>
+          </SiteLink>
           <p>We confirm every order with you before delivery or payment.</p>
         </div>
       </div>

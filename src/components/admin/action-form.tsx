@@ -22,7 +22,10 @@ export function ActionForm({
 
   useEffect(() => {
     if (errors && Object.keys(errors).length > 0) {
-      form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      const field = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      field?.focus({ preventScroll: true });
+      // Focusing alone does not scroll to a field that already has focus.
+      field?.scrollIntoView({ block: "center" });
     }
   }, [errors]);
 

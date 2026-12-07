@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Package, ReceiptText, Settings } from "lucide-react";
+import { repeatTarget } from "@/lib/repeat-target";
 
 const ITEMS = [
   { href: "/admin", label: "Overview", Icon: LayoutDashboard, exact: true },
@@ -27,6 +28,10 @@ export function AdminNav({ newOrders }: { newOrders: number }) {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
+                onClick={(event) => {
+                  // Tapping the current tab reloads its data; also go back to the top.
+                  if (repeatTarget(event.currentTarget.href, window.location.href) === "") window.scrollTo(0, 0);
+                }}
                 className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-[0.8rem] font-semibold md:min-h-11 md:flex-row md:gap-2 md:rounded-md md:px-4 md:text-[0.95rem] ${
                   active ? "text-forest md:bg-forest md:text-cream" : "text-stone hover:text-ink md:text-cream/80 md:hover:bg-forest-2 md:hover:text-cream"
                 }`}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, ExternalLink } from "lucide-react";
+import { FreshOnReturn } from "@/components/admin/fresh-on-return";
 import { Panel } from "@/components/admin/ui";
 import { getProductForEdit } from "@/lib/admin/queries";
 import { cloudinaryConfig } from "@/lib/cloudinary/config";
@@ -30,14 +31,18 @@ async function EditProduct({ params, searchParams }: PageProps<"/admin/products/
           Product added.
         </p>
       )}
-      <ProductForm product={product} uploadsEnabled={cloudinaryConfig() !== null} />
+      <FreshOnReturn>
+        <ProductForm product={product} uploadsEnabled={cloudinaryConfig() !== null} />
+      </FreshOnReturn>
       <Panel title={product.status === "ARCHIVED" ? "Restore" : "Archive"}>
         <p className="mb-3 text-stone">
           {product.status === "ARCHIVED"
             ? "Bring this product back. It returns as not on sale so you can check it first."
             : "Archiving hides the product from the website and this list. Past orders keep their details."}
         </p>
-        <ArchiveButton id={product.id} archived={product.status === "ARCHIVED"} />
+        <FreshOnReturn>
+          <ArchiveButton id={product.id} archived={product.status === "ARCHIVED"} />
+        </FreshOnReturn>
       </Panel>
     </div>
   );

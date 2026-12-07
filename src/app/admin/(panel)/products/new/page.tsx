@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
+import { FreshOnReturn } from "@/components/admin/fresh-on-return";
 import { requireAdmin } from "@/lib/auth/session";
 import { cloudinaryConfig } from "@/lib/cloudinary/config";
 import { ProductForm } from "../product-form";
@@ -10,7 +11,11 @@ export const metadata: Metadata = { title: "Add product" };
 
 async function NewProduct() {
   await requireAdmin();
-  return <ProductForm product={null} uploadsEnabled={cloudinaryConfig() !== null} />;
+  return (
+    <FreshOnReturn>
+      <ProductForm product={null} uploadsEnabled={cloudinaryConfig() !== null} />
+    </FreshOnReturn>
+  );
 }
 
 export default function NewProductPage() {

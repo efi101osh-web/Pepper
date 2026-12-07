@@ -7,6 +7,16 @@ import { AVAILABILITY_LABEL } from "@/lib/domain/order-status";
 import { AVAILABILITY, type Availability } from "@/lib/domain/types";
 import { archiveProduct, changeAvailability, type QuickActionState } from "./actions";
 
+function QuickMessage({ state, pending }: { state: QuickActionState | null; pending: boolean }) {
+  if (pending) return <p role="status" className="text-[0.9rem] text-stone">Saving…</p>;
+  if (!state) return null;
+  return (
+    <p role={state.ok ? "status" : "alert"} className={`text-[0.9rem] ${state.ok ? "text-ok" : "text-pepper"}`}>
+      {state.message}
+    </p>
+  );
+}
+
 /** One tap to change what customers see: available, low stock or unavailable. */
 export function AvailabilitySwitch({ id, name, availability }: { id: string; name: string; availability: Availability }) {
   const [state, action, pending] = useActionState<QuickActionState | null, FormData>(changeAvailability, null);
@@ -39,11 +49,7 @@ export function AvailabilitySwitch({ id, name, availability }: { id: string; nam
           ))}
         </div>
       </fieldset>
-      {state && (
-        <p role={state.ok ? "status" : "alert"} className={`text-[0.9rem] ${state.ok ? "text-ok" : "text-pepper"}`}>
-          {state.message}
-        </p>
-      )}
+      <QuickMessage state={state} pending={pending} />
     </ActionForm>
   );
 }
@@ -61,11 +67,7 @@ export function ArchiveButton({ id, archived }: { id: string; archived: boolean 
       <button type="submit" disabled={pending} className={buttonClass(archived ? "quiet" : "danger", "w-full")}>
         {archived ? "Restore product" : "Archive product"}
       </button>
-      {state && (
-        <p role={state.ok ? "status" : "alert"} className={`text-[0.9rem] ${state.ok ? "text-ok" : "text-pepper"}`}>
-          {state.message}
-        </p>
-      )}
+      <QuickMessage state={state} pending={pending} />
     </ActionForm>
   );
 }

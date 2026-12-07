@@ -38,6 +38,13 @@ export function QuantityInput({
     }
   }
 
+  function step(next: number) {
+    // iPhones keep the box focused when a button is tapped, so drop any
+    // half-typed number or it would hide the new quantity.
+    setDraft(null);
+    onChange(next);
+  }
+
   const button =
     "grid size-11 shrink-0 place-items-center rounded-md border border-line bg-paper text-ink hover:bg-cream disabled:cursor-not-allowed disabled:opacity-40";
 
@@ -50,7 +57,7 @@ export function QuantityInput({
         <button
           type="button"
           className={button}
-          onClick={() => onChange(Math.max(min, value - 1))}
+          onClick={() => step(Math.max(min, value - 1))}
           disabled={disabled || value <= min}
           aria-label={`Decrease ${label.toLowerCase()}`}
         >
@@ -82,7 +89,7 @@ export function QuantityInput({
         <button
           type="button"
           className={button}
-          onClick={() => onChange(value + 1)}
+          onClick={() => step(value + 1)}
           disabled={disabled}
           aria-label={`Increase ${label.toLowerCase()}`}
         >

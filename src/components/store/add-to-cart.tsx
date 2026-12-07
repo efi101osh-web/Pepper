@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { useState } from "react";
-import { addToCart } from "@/lib/cart/cart-store";
+import { addToCart, useCart } from "@/lib/cart/cart-store";
 import { lineTotal } from "@/lib/domain/pricing";
 import type { Availability } from "@/lib/domain/types";
 import { formatNaira, formatQuantity } from "@/lib/format";
@@ -25,7 +25,8 @@ export function AddToCart({
   availability: Availability;
 }) {
   const [quantity, setQuantity] = useState(minQuantity);
-  const [added, setAdded] = useState<number | null>(null);
+  // Read from the cart itself, so every press of the button visibly counts.
+  const inCart = useCart()?.find((item) => item.productId === productId)?.quantity ?? 0;
   const unavailable = availability === "UNAVAILABLE";
 
   if (unavailable) {
@@ -44,10 +45,7 @@ export function AddToCart({
           unit={unit}
           min={minQuantity}
           value={quantity}
-          onChange={(next) => {
-            setQuantity(next);
-            setAdded(null);
-          }}
+          onChange={setQuantity}
         />
         <p className="pb-2.5 text-stone">
           <span className="sr-only">Price for this quantity: </span>
@@ -57,19 +55,16 @@ export function AddToCart({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <button
           type="button"
-          onClick={() => {
-            addToCart(productId, quantity);
-            setAdded(quantity);
-          }}
+          onClick={() => addToCart(productId, quantity)}
           className="inline-flex h-12 items-center justify-center rounded-md bg-pepper px-6 font-semibold text-white hover:bg-pepper-deep"
         >
           Add to cart
         </button>
         <p role="status" aria-live="polite" className="min-h-6 text-[0.95rem]">
-          {added !== null && (
+          {inCart > 0 && (
             <span className="inline-flex items-center gap-1.5 text-ok">
               <Check aria-hidden className="size-4" />
-              Added {formatQuantity(added, unit)}.{" "}
+              {formatQuantity(inCart, unit)} in your cart.{" "}
               <Link href="/cart" className="font-semibold text-ink underline underline-offset-4">
                 View cart
               </Link>

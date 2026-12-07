@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { LoaderCircle } from "lucide-react";
 import { summarizeCart } from "@/lib/cart/cart-lines";
 import { clearCart, useCart } from "@/lib/cart/cart-store";
@@ -34,12 +35,27 @@ export function CheckoutForm({ products }: { products: Product[] }) {
   const router = useRouter();
   const items = useCart();
   const [submitting, setSubmitting] = useState(false);
+  const [placed, setPlaced] = useState(false);
   const [formError, setFormError] = useState<ReactNode>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
 
+  // Fetched early so the confirmation opens at once, even on slow mobile data.
+  useEffect(() => router.prefetch("/order-confirmed"), [router]);
+
   if (items === null) return <div aria-busy className="h-96 animate-pulse rounded-lg bg-cream" />;
+
+  if (items.length === 0 && placed) {
+    return (
+      <div role="status" className="flex flex-col items-start gap-4">
+        <p className="text-[1.1rem]">We have received your order.</p>
+        <Link href="/order-confirmed" className="inline-flex h-12 items-center rounded-md bg-pepper px-6 font-semibold text-white hover:bg-pepper-deep">
+          See your order
+        </Link>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -55,8 +71,11 @@ export function CheckoutForm({ products }: { products: Product[] }) {
   const summary = summarizeCart(items, products);
 
   function showError(message: ReactNode) {
-    setFormError(message);
-    requestAnimationFrame(() => errorRef.current?.focus());
+    flushSync(() => setFormError(message));
+    errorRef.current?.focus({ preventScroll: true });
+    // Focusing alone does not scroll when the message already has focus, as on
+    // a second try from an iPhone, where tapping a button leaves focus alone.
+    errorRef.current?.scrollIntoView({ block: "center" });
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -92,6 +111,7 @@ export function CheckoutForm({ products }: { products: Product[] }) {
     }
 
     setSubmitting(true);
+    setPlaced(false);
     setFormError(null);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -120,6 +140,7 @@ export function CheckoutForm({ products }: { products: Product[] }) {
       } | null;
 
       if ((response.status === 201 || response.status === 200) && body?.order) {
+        setPlaced(true);
         finishCheckout({ ...body.order, customerName: name, customerPhone: normalizePhone(phone) ?? phone });
         clearCart();
         router.push("/order-confirmed");

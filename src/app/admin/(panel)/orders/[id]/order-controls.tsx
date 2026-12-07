@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { Fragment, useActionState, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { ActionForm } from "@/components/admin/action-form";
 import { buttonClass, FormMessage, inputClass } from "@/components/admin/ui";
@@ -10,14 +10,13 @@ import { saveDelivery, setOrderStatus, setPaymentStatus, type ActionState } from
 
 export function StatusControls({ orderId, status }: { orderId: string; status: OrderStatus }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(setOrderStatus, null);
-  const [confirmingCancel, setConfirmingCancel] = useState(false);
   const options = nextStatuses(status);
   const forward = options.filter((s) => s !== "CANCELLED");
   const canCancel = options.includes("CANCELLED");
 
   return (
     <div className="flex flex-col gap-3">
-      <FormMessage state={state} />
+      <FormMessage state={state} pending={pending} />
       {forward.map((to, index) => (
         <ActionForm key={to} action={action}>
           <input type="hidden" name="orderId" value={orderId} />
@@ -27,35 +26,50 @@ export function StatusControls({ orderId, status }: { orderId: string; status: O
           </button>
         </ActionForm>
       ))}
-      {canCancel &&
-        (confirmingCancel ? (
-          <ActionForm action={action} className="flex flex-col gap-3 rounded-md border border-pepper/40 bg-[#fdf3f1] p-3">
-            <input type="hidden" name="orderId" value={orderId} />
-            <input type="hidden" name="to" value="CANCELLED" />
-            <label htmlFor="cancel-note" className="font-semibold">
-              Reason for cancelling (optional)
-            </label>
-            <input id="cancel-note" name="note" maxLength={500} className={inputClass} />
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setConfirmingCancel(false)} className={buttonClass("quiet")}>
-                Keep order
-              </button>
-              <button type="submit" disabled={pending} className={buttonClass("danger")}>
-                Cancel order
-              </button>
-            </div>
-          </ActionForm>
-        ) : (
-          <button type="button" onClick={() => setConfirmingCancel(true)} className={buttonClass("danger", "w-full")}>
-            {status === "NEW" || status === "AWAITING_CONFIRMATION" ? "Decline order" : "Cancel order"}
-          </button>
-        ))}
-      {pending && (
-        <p className="inline-flex items-center gap-2 text-stone" role="status">
-          <LoaderCircle aria-hidden className="size-4 animate-spin" /> Saving…
-        </p>
-      )}
+      {/* Keyed so the confirmation closes whenever the order moves to another status. */}
+      {canCancel && <CancelControls key={status} orderId={orderId} status={status} action={action} pending={pending} />}
     </div>
+  );
+}
+
+function CancelControls({
+  orderId,
+  status,
+  action,
+  pending,
+}: {
+  orderId: string;
+  status: OrderStatus;
+  action: (formData: FormData) => void;
+  pending: boolean;
+}) {
+  const [confirming, setConfirming] = useState(false);
+
+  if (!confirming) {
+    return (
+      <button type="button" onClick={() => setConfirming(true)} disabled={pending} className={buttonClass("danger", "w-full")}>
+        {status === "NEW" || status === "AWAITING_CONFIRMATION" ? "Decline order" : "Cancel order"}
+      </button>
+    );
+  }
+
+  return (
+    <ActionForm action={action} className="flex flex-col gap-3 rounded-md border border-pepper/40 bg-[#fdf3f1] p-3">
+      <input type="hidden" name="orderId" value={orderId} />
+      <input type="hidden" name="to" value="CANCELLED" />
+      <label htmlFor="cancel-note" className="font-semibold">
+        Reason for cancelling (optional)
+      </label>
+      <input id="cancel-note" name="note" maxLength={500} className={inputClass} />
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => setConfirming(false)} className={buttonClass("quiet")}>
+          Keep order
+        </button>
+        <button type="submit" disabled={pending} className={buttonClass("danger")}>
+          Cancel order
+        </button>
+      </div>
+    </ActionForm>
   );
 }
 
@@ -85,7 +99,7 @@ export function PaymentControls({ orderId, status }: { orderId: string; status: 
         </div>
       </fieldset>
       <p className="text-[0.9rem] text-stone">Only mark an order paid after you have checked the money has arrived.</p>
-      <FormMessage state={state} />
+      <FormMessage state={state} pending={pending} />
     </ActionForm>
   );
 }
@@ -95,35 +109,38 @@ export function DeliveryForm({ orderId, arrangement, fee }: { orderId: string; a
   return (
     <ActionForm action={action} className="flex flex-col gap-4">
       <input type="hidden" name="orderId" value={orderId} />
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="arrangement" className="font-semibold">
-          Delivery arrangement
-        </label>
-        <textarea
-          id="arrangement"
-          name="arrangement"
-          rows={3}
-          maxLength={1000}
-          defaultValue={arrangement}
-          placeholder="For example: rider delivers Tuesday afternoon, customer pays rider"
-          className={inputClass}
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="fee" className="font-semibold">
-          Delivery fee the customer pays you (₦)
-        </label>
-        <p className="text-[0.9rem] text-stone">Leave empty if there is no fee, or if the customer pays the rider directly.</p>
-        <input
-          id="fee"
-          name="fee"
-          inputMode="numeric"
-          defaultValue={fee ?? ""}
-          autoComplete="off"
-          className={`${inputClass} figures`}
-        />
-      </div>
-      <FormMessage state={state} />
+      {/* Keyed so the fields always show what is saved, even on a page Next kept in the background. */}
+      <Fragment key={`${fee}:${arrangement}`}>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="arrangement" className="font-semibold">
+            Delivery arrangement
+          </label>
+          <textarea
+            id="arrangement"
+            name="arrangement"
+            rows={3}
+            maxLength={1000}
+            defaultValue={arrangement}
+            placeholder="For example: rider delivers Tuesday afternoon, customer pays rider"
+            className={inputClass}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="fee" className="font-semibold">
+            Delivery fee the customer pays you (₦)
+          </label>
+          <p className="text-[0.9rem] text-stone">Leave empty if there is no fee, or if the customer pays the rider directly.</p>
+          <input
+            id="fee"
+            name="fee"
+            inputMode="numeric"
+            defaultValue={fee ?? ""}
+            autoComplete="off"
+            className={`${inputClass} figures`}
+          />
+        </div>
+      </Fragment>
+      <FormMessage state={state} pending={pending} />
       <button type="submit" disabled={pending} className={buttonClass("primary")}>
         {pending && <LoaderCircle aria-hidden className="size-5 animate-spin" />}
         Save delivery details

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, MapPin, MessageCircle, Phone } from "lucide-react";
+import { FreshOnReturn } from "@/components/admin/fresh-on-return";
 import { buttonClass, OrderStatusBadge, Panel, PaymentBadge } from "@/components/admin/ui";
 import { getOrder } from "@/lib/admin/queries";
 import { PAYMENT_METHOD_LABEL } from "@/lib/domain/order-status";
@@ -87,7 +88,9 @@ async function OrderDetails({ params }: { params: PageProps<"/admin/orders/[id]"
       </Panel>
 
       <Panel title="Order status">
-        <StatusControls orderId={order.id} status={order.status} />
+        <FreshOnReturn>
+          <StatusControls orderId={order.id} status={order.status} />
+        </FreshOnReturn>
       </Panel>
 
       <Panel title="Payment">
@@ -100,11 +103,15 @@ async function OrderDetails({ params }: { params: PageProps<"/admin/orders/[id]"
             </>
           )}
         </p>
-        <PaymentControls orderId={order.id} status={order.payment.status} />
+        <FreshOnReturn>
+          <PaymentControls orderId={order.id} status={order.payment.status} />
+        </FreshOnReturn>
       </Panel>
 
       <Panel title="Delivery">
-        <DeliveryForm orderId={order.id} arrangement={order.delivery.arrangement} fee={order.delivery.fee} />
+        <FreshOnReturn>
+          <DeliveryForm orderId={order.id} arrangement={order.delivery.arrangement} fee={order.delivery.fee} />
+        </FreshOnReturn>
       </Panel>
 
       <Panel title="History">

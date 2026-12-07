@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BellRing, CircleCheck, CircleDashed, LogOut } from "lucide-react";
+import { FreshOnReturn } from "@/components/admin/fresh-on-return";
 import { Panel, buttonClass } from "@/components/admin/ui";
 import { signOut } from "@/app/admin/login/actions";
 import { getSettingsForEdit } from "@/lib/admin/queries";
@@ -52,7 +53,9 @@ async function SettingsContent() {
   return (
     <div className="flex flex-col gap-6">
       <Panel title="Business details">
-        <BusinessSettingsForm settings={settings.public} uploadsEnabled={uploadsEnabled} />
+        <FreshOnReturn>
+          <BusinessSettingsForm settings={settings.public} uploadsEnabled={uploadsEnabled} />
+        </FreshOnReturn>
       </Panel>
 
       <Panel title="Order alerts">
@@ -65,7 +68,9 @@ async function SettingsContent() {
         </div>
         <ChannelStatus />
         <div className="mt-5 border-t border-line pt-5">
-          <NotificationSettingsForm settings={settings.private} />
+          <FreshOnReturn>
+            <NotificationSettingsForm settings={settings.private} />
+          </FreshOnReturn>
         </div>
       </Panel>
 

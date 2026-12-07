@@ -1,6 +1,6 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { saveBusinessSettings, saveNotificationSettings } from "@/lib/admin/settings-mutations";
 import { requireAdmin } from "@/lib/auth/session";
 import { parseUploadedImage } from "@/lib/cloudinary/config";
@@ -46,5 +46,6 @@ export async function updateNotificationSettings(
   const parsed = notificationSettingsSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { ok: false, message: CHECK_FIELDS, fieldErrors: settingsFieldErrors(parsed.error) };
   await saveNotificationSettings(adminDb(), parsed.data);
+  refresh();
   return { ok: true, message: "Saved.", fieldErrors: {} };
 }

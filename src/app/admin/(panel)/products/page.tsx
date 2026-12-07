@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronRight, Plus } from "lucide-react";
+import { FreshOnReturn } from "@/components/admin/fresh-on-return";
 import { ButtonLink, Panel } from "@/components/admin/ui";
 import { listAllProducts } from "@/lib/admin/queries";
 import { formatNaira } from "@/lib/format";
@@ -32,7 +33,9 @@ async function ProductList() {
               <ChevronRight aria-hidden className="size-4" />
             </span>
           </Link>
-          <AvailabilitySwitch id={product.id} name={product.name} availability={product.availability} />
+          <FreshOnReturn>
+            <AvailabilitySwitch id={product.id} name={product.name} availability={product.availability} />
+          </FreshOnReturn>
         </Panel>
       ))}
 

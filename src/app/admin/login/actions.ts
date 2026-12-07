@@ -43,17 +43,18 @@ export async function signIn(_previous: SignInState, formData: FormData): Promis
 export interface ResetState {
   sent: boolean;
   error: string | null;
+  email: string;
 }
 
 export async function requestPasswordReset(_previous: ResetState, formData: FormData): Promise<ResetState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { sent: false, error: "Enter the email address you sign in with." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { sent: false, error: "Enter the email address you sign in with.", email };
   if (!(await allowRequest("password-reset", 5, 60 * 60 * 1000))) {
-    return { sent: false, error: "Too many reset requests. Try again in an hour." };
+    return { sent: false, error: "Too many reset requests. Try again in an hour.", email };
   }
   await sendPasswordReset(email);
   // Same reply whether or not the address has an account.
-  return { sent: true, error: null };
+  return { sent: true, error: null, email };
 }
 
 export async function signOut(): Promise<void> {

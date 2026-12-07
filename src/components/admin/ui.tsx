@@ -73,7 +73,15 @@ export function PaymentBadge({ status }: { status: PaymentStatus }) {
   );
 }
 
-export function FormMessage({ state }: { state: { ok: boolean; message: string } | null }) {
+/** The result of the last save. Replaced while saving, so a second save is as visible as the first. */
+export function FormMessage({ state, pending }: { state: { ok: boolean; message: string } | null; pending: boolean }) {
+  if (pending) {
+    return (
+      <p role="status" className="rounded-md bg-cream px-4 py-3 text-[0.95rem] text-stone">
+        Saving…
+      </p>
+    );
+  }
   if (!state?.message) return null;
   return (
     <p

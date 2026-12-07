@@ -9,6 +9,9 @@ import {
 } from "@/lib/data/converters";
 import { ORDER_STATUS, type Order, type OrderStatus, type PrivateSettings, type Product, type PublicSettings } from "@/lib/domain/types";
 import { adminDb } from "@/lib/firebase/admin";
+import type { AlertSetup } from "@/lib/push/browser";
+import { listDeviceIds } from "@/lib/push/devices";
+import { pushKeys } from "@/lib/push/keys";
 
 /**
  * Data for the dashboard. Every function checks the admin session itself,
@@ -121,4 +124,11 @@ export async function getSettingsForEdit(): Promise<{ public: PublicSettings; pr
     adminDb().collection("settings").doc("private"),
   );
   return { public: publicSettingsFromData(pub!.data()), private: privateSettingsFromData(priv!.data()) };
+}
+
+/** What the browser needs to show whether order alerts are on, and to turn them on. */
+export async function getAlertSetup(): Promise<AlertSetup> {
+  const admin = await requireAdmin();
+  const [{ publicKey }, deviceIds] = await Promise.all([pushKeys(adminDb()), listDeviceIds(adminDb(), admin.uid)]);
+  return { publicKey, deviceIds };
 }

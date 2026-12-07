@@ -56,7 +56,7 @@ The shop is at http://localhost:3000 and the dashboard is at http://localhost:30
 
 ## Put it online
 
-See [docs/going-live.md](docs/going-live.md). For order alerts by email, SMS or WhatsApp, see [docs/notifications.md](docs/notifications.md).
+See [docs/going-live.md](docs/going-live.md). For order alerts, see [docs/notifications.md](docs/notifications.md).
 
 ## How it is organised
 

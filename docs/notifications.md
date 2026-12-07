@@ -2,7 +2,22 @@
 
 Every order appears in the dashboard straight away, with a count on the Orders tab. The page checks for new orders every minute while it is open.
 
-No alert reaches the owner's phone when the dashboard is closed. That needs one of the services below. None is connected, because each needs an account and some charge per message.
+## Phone alerts
+
+A notification appears on the owner's phone or computer for each new order, even when the dashboard is closed. It is free and needs no account. Each person turns it on once on each device:
+
+- **Android or computer:** sign in to the dashboard in Chrome, press **Turn on alerts**, then **Allow**.
+- **iPhone or iPad:** open the dashboard in Safari, tap Share, then **Add to Home Screen**. Open it from the home screen, sign in, press **Turn on alerts**, then **Allow**. Apple does not allow alerts any other way.
+
+A test alert is sent straight away, and **Settings > Order alerts** can send another at any time. Alerts need mobile data or Wi-Fi: one sent while the phone is off arrives when it reconnects, for up to a day. Signing out turns them off on that device.
+
+The alert shows the customer's name, what they ordered and the total. The phone number and address stay in the dashboard.
+
+How it works: `public/admin-sw.js` shows the alert, `src/lib/push` sends it, and Firestore keeps the devices (`alertDevices`) and the keys that prove an alert came from this site (`secrets/webPush`). The keys are made the first time they are needed. Deleting them turns alerts off everywhere.
+
+## Other ways
+
+None of these is connected, because each needs an account and some charge per message.
 
 | | Email | SMS | WhatsApp |
 | --- | --- | --- | --- |
@@ -13,9 +28,7 @@ No alert reaches the owner's phone when the dashboard is closed. That needs one 
 
 Costs were looked up on 6 December 2026. Check the provider's own price list before paying.
 
-## Recommendation
-
-Start with **email**: it is free at this size and the phone's mail app gives the alert. Add **SMS** if orders are being missed, because it also arrives without mobile data.
+Add **SMS** if orders are being missed, because it also arrives without mobile data.
 
 ## Connecting one
 

@@ -56,4 +56,18 @@ describe("newOrderAlert", () => {
       ].join("\n"),
     );
   });
+
+  it("keeps the customer's phone number and address off the lock screen", () => {
+    expect(newOrderAlert(order).device).toEqual({
+      title: "New order: ₦51,000",
+      body: "Ada Bassey\n10 kg Fresh red pepper, 2 kg Dehydrated habanero pepper",
+      path: "/admin/orders/7f3c1a52-9b1e-4d8a-a6f2-3c4d5e6f7a8b",
+      tag: "7f3c1a52-9b1e-4d8a-a6f2-3c4d5e6f7a8b",
+    });
+  });
+
+  it("keeps a long order within what a phone alert can carry", () => {
+    const long = { ...order, lines: Array.from({ length: 20 }, () => ({ ...order.lines[0]!, name: "ọ".repeat(80) })) };
+    expect(newOrderAlert(long).device.body.length).toBeLessThanOrEqual(300);
+  });
 });

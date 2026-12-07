@@ -67,7 +67,8 @@ Sign in at `/admin` on a phone and check:
 - [ ] Settings: public phone or WhatsApp number, if you want customers to see one
 - [ ] Settings: payment instructions, if you want them shown after an order
 - [ ] Product photos are uploaded
-- [ ] A test order reaches the dashboard; decline it afterwards
+- [ ] Order alerts are turned on, on each phone that should get them (see [notifications.md](notifications.md))
+- [ ] A test order reaches the dashboard and the phone; decline it afterwards
 - [ ] "Forgot your password?" sends an email
 - [ ] The overview page loads with no error (this confirms the indexes are ready)
 - [ ] After signing out, `/admin` asks you to sign in again

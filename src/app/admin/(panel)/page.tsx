@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AutoRefresh } from "@/components/admin/auto-refresh";
+import { FreshOnReturn } from "@/components/admin/fresh-on-return";
 import { OrderRow } from "@/components/admin/order-row";
+import { PhoneAlertsReminder } from "@/components/admin/phone-alerts";
 import { Panel } from "@/components/admin/ui";
-import { getDashboardStats } from "@/lib/admin/queries";
+import { getAlertSetup, getDashboardStats } from "@/lib/admin/queries";
 import { formatNaira } from "@/lib/format";
 
 function Stat({ label, value, href, emphasis = false }: { label: string; value: string | number; href?: string; emphasis?: boolean }) {
@@ -24,11 +26,14 @@ function Stat({ label, value, href, emphasis = false }: { label: string; value: 
 }
 
 async function Overview() {
-  const stats = await getDashboardStats();
+  const [stats, alertSetup] = await Promise.all([getDashboardStats(), getAlertSetup()]);
   const s = stats.ordersByStatus;
   return (
     <div className="flex flex-col gap-6">
       <AutoRefresh seconds={60} />
+      <FreshOnReturn>
+        <PhoneAlertsReminder {...alertSetup} />
+      </FreshOnReturn>
 
       <section aria-labelledby="orders-heading" className="flex flex-col gap-3">
         <h2 id="orders-heading" className="text-[1.6rem]">

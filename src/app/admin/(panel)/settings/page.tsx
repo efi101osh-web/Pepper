@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BellRing, CircleCheck, CircleDashed, LogOut } from "lucide-react";
+import { CircleCheck, CircleDashed, LogOut } from "lucide-react";
 import { FreshOnReturn } from "@/components/admin/fresh-on-return";
+import { PhoneAlerts } from "@/components/admin/phone-alerts";
+import { SignOutForm } from "@/components/admin/sign-out-form";
 import { Panel, buttonClass } from "@/components/admin/ui";
-import { signOut } from "@/app/admin/login/actions";
-import { getSettingsForEdit } from "@/lib/admin/queries";
+import { getAlertSetup, getSettingsForEdit } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/auth/session";
 import { cloudinaryConfig } from "@/lib/cloudinary/config";
 import { CHANNEL_LABEL, PROVIDERS, type NotificationChannel } from "@/lib/notifications/providers";
@@ -47,7 +48,7 @@ function ChannelStatus() {
 }
 
 async function SettingsContent() {
-  const [admin, settings] = await Promise.all([requireAdmin(), getSettingsForEdit()]);
+  const [admin, settings, alertSetup] = await Promise.all([requireAdmin(), getSettingsForEdit(), getAlertSetup()]);
   const uploadsEnabled = cloudinaryConfig() !== null;
 
   return (
@@ -59,13 +60,13 @@ async function SettingsContent() {
       </Panel>
 
       <Panel title="Order alerts">
-        <div className="mb-4 flex items-start gap-3 rounded-md bg-cream px-4 py-3">
-          <BellRing aria-hidden className="mt-0.5 size-5 shrink-0 text-forest" />
-          <p className="text-[0.95rem]">
-            Every order shows here in the dashboard. WhatsApp, SMS and email alerts need an account with a messaging
-            provider, and most charge per message, so none is connected yet.
-          </p>
-        </div>
+        <FreshOnReturn>
+          <PhoneAlerts {...alertSetup} />
+        </FreshOnReturn>
+        <h3 className="mt-6 mb-1 text-[1.25rem]">Other ways to hear about orders</h3>
+        <p className="mb-2 text-[0.95rem] text-stone">
+          WhatsApp, SMS and email need an account with a messaging company, and most charge for each message.
+        </p>
         <ChannelStatus />
         <div className="mt-5 border-t border-line pt-5">
           <FreshOnReturn>
@@ -79,13 +80,14 @@ async function SettingsContent() {
         {admin.name && <p className="mb-4 text-stone">{admin.email}</p>}
         <p className="mb-4 text-[0.95rem] text-stone">
           To change your password, sign out and choose &ldquo;Forgot your password?&rdquo; on the sign-in page.
+          Signing out also turns off order alerts on this device.
         </p>
-        <form action={signOut}>
+        <SignOutForm>
           <button type="submit" className={buttonClass("quiet", "w-full sm:w-auto")}>
             <LogOut aria-hidden className="size-5" />
             Sign out
           </button>
-        </form>
+        </SignOutForm>
       </Panel>
     </div>
   );

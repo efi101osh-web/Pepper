@@ -163,8 +163,8 @@ export function NotificationSettingsForm({ settings }: { settings: PrivateSettin
       <Fragment key={JSON.stringify(settings)}>
         <Field
           name="notificationPhone"
-          label="Phone for order alerts"
-          hint="Private. Used for SMS or WhatsApp alerts once one of those is connected."
+          label="Number for SMS or WhatsApp alerts"
+          hint="Private. Used once SMS or WhatsApp is connected."
           error={errors.notificationPhone}
         >
           <input
@@ -177,8 +177,8 @@ export function NotificationSettingsForm({ settings }: { settings: PrivateSettin
         </Field>
         <Field
           name="notificationEmail"
-          label="Email for order alerts"
-          hint="Private. Used for email alerts once email is connected."
+          label="Address for email alerts"
+          hint="Private. Used once email is connected."
           error={errors.notificationEmail}
         >
           <input {...fieldProps("notificationEmail", errors, true)} defaultValue={settings.notificationEmail} type="email" autoComplete="off" />
